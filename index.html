@@ -2,9 +2,9 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Бокс: таймер тренування</title>
-<meta name="claude:search" content="Таймер для самостійного тренування з боксу на мішку: раунди 2:30 з відпочинком 1:00, кожен раунд показує серію ударів чипами. Після мішка раунди ударів з легкими гантелями і заминка. Темний екран у стилі сучасного банківського застосунку: кільце прогресу з градієнтом, круглі кнопки, цитати боксерів у перервах. Схоже на boxing round timer або interval timer.">
+<meta name="claude:search" content="Таймер для самостійного тренування з боксу на мішку. На стартовому екрані обираєш програму (серії тренера або комбінації з цифрами ударів), складність, довжину раунду, відпочинок і блоки: розминку, човник, бій з тінню з гантелями, заминку. Темний екран у стилі сучасного банківського застосунку: кільце прогресу з градієнтом, круглі кнопки, цитати боксерів у перервах. Схоже на boxing round timer або interval timer.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,35 +21,108 @@ body[data-ph=rest]{--a1:#35e3a8;--a2:#1a9bff}
 body[data-ph=done]{--a1:#ffd25a;--a2:#ff8a3d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(130% 55% at 50% -12%,color-mix(in srgb,var(--a2) 42%,transparent),transparent 62%);transition:background .6s}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-ph="work">
+
 <style>
-#app{position:relative;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+.wrap{position:relative;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);backdrop-filter:blur(12px);border-radius:99px;padding:8px 14px;font-weight:700;font-size:15px}
-.chip i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2))}
 .ib{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.08);font-weight:700;font-size:15px}
 .ib svg{width:18px;height:18px}
+.dock{position:sticky;bottom:0;margin-top:auto;padding:28px 0 calc(env(safe-area-inset-bottom) + 10px);margin-bottom:calc(-1 * (env(safe-area-inset-bottom) + 18px));background:linear-gradient(transparent,var(--bg) 40%)}
+.big{width:100%;min-height:58px;border-radius:18px;font-weight:800;font-size:18px;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 10px 30px color-mix(in srgb,var(--a2) 40%,transparent)}
+.card{background:var(--card);border-radius:24px;padding:16px 18px}
+/* налаштування */
+#setup h1{font-size:34px;font-weight:800;line-height:1.05;margin:6px 0 4px}
+#setup .sub{color:var(--mute);margin:0}
+.lbl{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--mute);margin:22px 4px 8px}
+.pick{display:grid;gap:10px}
+.pk{text-align:start;background:var(--card);border-radius:20px;padding:14px 16px;border:2px solid transparent}
+.pk b{display:block;font-size:18px}
+.pk span{color:var(--mute);font-size:14px}
+.pk[aria-pressed=true]{border-color:var(--a2);background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 16%,var(--card)),color-mix(in srgb,var(--a2) 16%,var(--card)))}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--card);border-radius:16px;padding:4px}
+.seg button{min-height:46px;border-radius:12px;font-weight:700;font-size:16px;color:#c9c9d1}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+.desc{color:var(--mute);font-size:14px;margin:8px 4px 0}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:10px 16px;text-align:start;border-bottom:1px solid rgba(255,255,255,.06)}
+.tg:last-child{border-bottom:0}
+.tg small{display:block;color:var(--mute);font-size:13px}
+.tg i{flex:none;width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;transition:background .2s}
+.tg i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg[aria-checked=true] i{background:linear-gradient(135deg,var(--a1),var(--a2))}
+.tg[aria-checked=true] i::after{transform:translateX(20px)}
+.grp{background:var(--card);border-radius:20px;overflow:hidden}
+.legend{margin-top:12px;color:var(--mute);font-size:14px}
+.legend b{color:#fff}
+</style>
+<section class="wrap" id="setup">
+  <h1>Тренування</h1>
+  <p class="sub">Обери програму й налаштування — таймер їх запам’ятає.</p>
+
+  <div class="lbl">ПРОГРАМА</div>
+  <div class="pick">
+    <button class="pk" data-k="prog" data-v="coach"><b>Тренер Олег</b><span>Серії з голосових: джеб, двійки, поштар, трійки. Перші 1–2 тижні.</span></button>
+    <button class="pk" data-k="prog" data-v="combo"><b>Комбінації</b><span>Наступний рівень: 1-1-2, 1-2-3, 1-5-2, 5-3-2, поверхи. Удари цифрами.</span></button>
+  </div>
+  <p class="legend">Цифри: <b>1</b> джеб · <b>2</b> правий прямий · <b>3</b> лівий боковий · <b>5</b> лівий аперкот · <b>к</b> у корпус</p>
+
+  <div class="lbl">СКЛАДНІСТЬ</div>
+  <div class="seg">
+    <button data-k="lvl" data-v="easy">Легко</button>
+    <button data-k="lvl" data-v="norm">Норма</button>
+    <button data-k="lvl" data-v="hard">Важко</button>
+  </div>
+  <p class="desc" id="lvl-d"></p>
+
+  <div class="lbl">РАУНД</div>
+  <div class="seg">
+    <button data-k="round" data-v="120">2:00</button>
+    <button data-k="round" data-v="150">2:30</button>
+    <button data-k="round" data-v="180">3:00</button>
+  </div>
+
+  <div class="lbl">ВІДПОЧИНОК</div>
+  <div class="seg">
+    <button data-k="rest" data-v="45">0:45</button>
+    <button data-k="rest" data-v="60">1:00</button>
+    <button data-k="rest" data-v="90">1:30</button>
+  </div>
+
+  <div class="lbl">БЛОКИ</div>
+  <div class="grp">
+    <button class="tg" role="switch" data-t="warm"><span>Розминка суглобів<small>5 хв, у своєму темпі</small></span><i></i></button>
+    <button class="tg" role="switch" data-t="shuttle"><span>Човник на мішку<small>Ліва · права · по черзі</small></span><i></i></button>
+    <button class="tg" role="switch" data-t="db"><span>Бій з тінню з гантелями<small>3 раунди, 0,5–1 кг, без бокових</small></span><i></i></button>
+    <button class="tg" role="switch" data-t="cool"><span>Заминка<small>5 хв: дихання, спина, стегна</small></span><i></i></button>
+  </div>
+
+  <div class="lbl">ЗВУК</div>
+  <div class="grp">
+    <button class="tg" role="switch" data-t="sound"><span>Гонг і сигнал за 10 с<small>Без звуку — тільки екран</small></span><i></i></button>
+  </div>
+
+  <div class="dock"><button class="big" id="start">Почати</button></div>
+</section>
+
+<style>
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:99px;padding:8px 14px;font-weight:700;font-size:15px}
+.chip i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2))}
+.lft{display:flex;align-items:center;gap:8px}
+.bk{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08)}
+.bk svg{width:20px;height:20px}
 .segs{display:grid;gap:6px;margin-top:16px}
 .segs div{height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
 .segs b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width .3s linear}
 .meta{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:8px}
-</style>
-<div id="app">
-<div class="row">
-  <span class="chip"><i></i><span id="hb">Розминка</span></span>
-  <button class="ib" id="pg" aria-label="Програма"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Програма</button>
-</div>
-<div class="segs" id="segs"></div>
-<div class="meta"><span id="te">Пройшло 0:00</span><span id="tl"></span></div>
-
-<style>
 .hero{display:grid;place-items:center;margin:14px 0 6px}
 .ring{position:relative;width:min(72vw,300px,36dvh);aspect-ratio:1}
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
@@ -59,18 +132,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #tm.warn{color:#ffd25a}
 #lb{color:var(--mute);font-size:14px;font-weight:600;max-width:80%}
 #arc{transition:stroke-dashoffset .25s linear}
-</style>
-<div class="hero">
- <div class="ring">
-  <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient></defs>
-   <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/>
-   <circle id="arc" cx="100" cy="100" r="92" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-dasharray="578.05" stroke-dashoffset="0"/></svg>
-  <div class="in"><div id="ph">ГОТОВИЙ?</div><div id="tm">05:00</div><div id="lb"></div></div>
- </div>
-</div>
-
-<style>
-.card{background:var(--card);border-radius:24px;padding:16px 18px}
+#code{display:none;font-size:34px;font-weight:800;line-height:1;margin:0 0 6px;color:transparent;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text}
 #tt{font-size:24px;font-weight:800;line-height:1.15;margin:0}
 #sg{display:none;margin-top:10px;font-weight:800;font-size:17px;color:#000;background:linear-gradient(90deg,var(--a1),var(--a2));border-radius:12px;padding:6px 12px;width:fit-content}
 .combo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -83,9 +145,35 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .q{position:relative;margin-top:12px;border-radius:24px;padding:18px 18px 16px;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--a1),var(--a2)) border-box;border:1.5px solid transparent}
 .q p{margin:0;font-size:19px;font-weight:700;line-height:1.35}
 .q span{display:block;margin-top:8px;color:var(--mute);font-weight:700;font-size:14px}
-.q[hidden]{display:none}
+.ctl{display:flex;align-items:center;justify-content:center;gap:26px}
+.cb{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.09)}
+.cb svg{width:24px;height:24px}
+.cb.main{width:84px;height:84px;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 10px 30px color-mix(in srgb,var(--a2) 45%,transparent)}
+.cb.main svg{width:34px;height:34px}
+.hint{text-align:center;color:var(--mute);font-size:13px;margin-top:10px;min-height:18px}
 </style>
+<section class="wrap" id="app" hidden>
+<div class="row">
+  <div class="lft">
+    <button class="bk" id="back" aria-label="До налаштувань"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="chip"><i></i><span id="hb">Розминка</span></span>
+  </div>
+  <button class="ib" id="pg" aria-label="Програма"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Програма</button>
+</div>
+<div class="segs" id="segs"></div>
+<div class="meta"><span id="te">Пройшло 0:00</span><span id="tl"></span></div>
+
+<div class="hero">
+ <div class="ring">
+  <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient></defs>
+   <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/>
+   <circle id="arc" cx="100" cy="100" r="92" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-dasharray="578.05" stroke-dashoffset="0"/></svg>
+  <div class="in"><div id="ph">ГОТОВИЙ?</div><div id="tm">05:00</div><div id="lb"></div></div>
+ </div>
+</div>
+
 <div class="card" id="cur">
+  <div id="code"></div>
   <h1 id="tt"></h1>
   <div id="sg"></div>
   <div class="combo" id="cb"></div>
@@ -94,28 +182,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div class="card" id="nx"><small>ДАЛІ</small><div id="nxt"></div><div class="combo" id="nxc"></div></div>
 <div class="q" id="qt" hidden><p id="qp"></p><span id="qa"></span></div>
 
-<style>
-.dock{position:sticky;bottom:0;margin-top:auto;padding:28px 0 calc(env(safe-area-inset-bottom) + 10px);margin-bottom:calc(-1 * (env(safe-area-inset-bottom) + 18px));background:linear-gradient(transparent,var(--bg) 40%)}
-.ctl{display:flex;align-items:center;justify-content:center;gap:26px}
-.cb{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.09)}
-.cb svg{width:24px;height:24px}
-.cb.main{width:84px;height:84px;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 10px 30px color-mix(in srgb,var(--a2) 45%,transparent)}
-.cb.main svg{width:34px;height:34px}
-.hint{text-align:center;color:var(--mute);font-size:13px;margin-top:10px;min-height:18px}
-</style>
-<div class="dock"><div class="ctl">
+<div class="dock">
+ <div class="ctl">
   <button class="cb" id="pv" aria-label="Попередній крок"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
   <button class="cb main" id="go" aria-label="Старт"><svg id="gi" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15L19.5 12z"/></svg></button>
   <button class="cb" id="nxb" aria-label="Наступний крок"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg></button>
+ </div>
+ <div class="hint" id="hint"></div>
 </div>
-<div class="hint" id="hint"></div></div>
-</div>
+</section>
 
 <style>
 #bd{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:5}
 #sh{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:88dvh;overflow-y:auto;background:#121215;border-radius:28px 28px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 24px)}
 #sh .in{max-width:520px;margin:0 auto}
-#bd[hidden],#sh[hidden]{display:none}
 .hdl{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 14px}
 #sh h2{font-size:28px;font-weight:800;margin:0}
 .safe{margin:16px 0;background:var(--card);border-radius:20px;padding:14px 16px}
@@ -123,7 +203,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .safe ul{margin:0;padding-left:18px;color:#d4d4da;font-size:15px}
 .safe li{margin:5px 0}
 .blk{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--mute);margin:20px 4px 8px}
-.grp{background:var(--card);border-radius:20px;overflow:hidden}
 .st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:start;padding:12px 16px;min-height:52px;border-bottom:1px solid rgba(255,255,255,.06)}
 .st:last-child{border-bottom:0}
 .st b{font-weight:700}
@@ -131,7 +210,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .st span{color:var(--mute)}
 .st.on{background:linear-gradient(90deg,color-mix(in srgb,var(--a2) 30%,transparent),transparent)}
 .st.on span{color:#fff}
-.big{width:100%;min-height:56px;margin-top:20px;border-radius:18px;font-weight:800;font-size:17px;background:linear-gradient(135deg,var(--a1),var(--a2))}
 .foot{color:var(--mute);font-size:13px;margin-top:14px}
 </style>
 <div id="bd" hidden></div>
@@ -144,21 +222,35 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
    <h3>Правила техніки</h3>
    <ul>
     <li>Сила удару йде від ніг і корпусу, а не від плеча. Руку до кінця не «вистрілюй», лікоть не блокуй.</li>
-    <li>Бокові короткі, без широкого замаху: бережемо плечі.</li>
-    <li>Відхід — простий крок назад або вбік, без стрибків.</li>
+    <li>Бокові й аперкоти короткі, без широкого замаху: бережемо плечі.</li>
+    <li>Після серії — простий крок назад або вбік, без стрибків.</li>
     <li>Розворот стегна на ударі — у комфортній амплітуді, без форсування.</li>
     <li>Гантелі 0,5–1 кг, не важче. Тільки прямі й аперкоти, без бокових. Плече заболіло — клади гантелі й бий без них.</li>
     <li>Гострий біль у суглобі чи спині — зупинись.</li>
    </ul>
   </div>
   <div id="ls"></div>
-  <button class="big" id="rs">Почати спочатку</button>
-  <p class="foot">Усе перемикається само: після роботи — відпочинок, після відпочинку — наступний раунд. Кнопки ⏮ ⏭ — щоб перескочити. Звук: гонг на старті й наприкінці роботи, стук за 10 с до кінця. Якщо звуку немає — перевір беззвучний режим і гучність. Програма не замінює консультацію лікаря чи тренера.</p>
+  <p class="foot">Усе перемикається само: після роботи — відпочинок, після відпочинку — наступний раунд. Кнопки ⏮ ⏭ — щоб перескочити. Якщо звуку немає — перевір беззвучний режим і гучність. Програма не замінює консультацію лікаря чи тренера.</p>
  </div>
 </div>
 
 <script>
 {
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- без зуму ----------
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+
+// ---------- налаштування ----------
+const DEF={prog:'coach',lvl:'norm',round:150,rest:60,warm:true,shuttle:true,db:true,cool:true,sound:true};
+let S={...DEF};
+try{const s=JSON.parse(localStorage.getItem('boxing.settings')||'null');if(s)S={...DEF,...s}}catch(e){}
+const saveS=()=>{try{localStorage.setItem('boxing.settings',JSON.stringify(S))}catch(e){}};
+const LVL={easy:'Тільки 7 основних раундів.',norm:'7 основних + «Мікс» на витривалість і «Сила» на акцентовані удари.',hard:'Як «Норма», плюс останні 15 с кожного раунду — прямі в темпі до гонгу.'};
+
 // ---------- цитати ----------
 const Q=[
  ['Я ніколи не кажу «це неможливо». Я зроблю так, що це стане для мене можливим.','Олександр Усик'],
@@ -174,54 +266,92 @@ const Q=[
 ];
 const QSTART=0,QDONE=1;
 
-// ---------- програма ----------
-const P=[];
-const add=o=>P.push(Object.assign({segs:[],note:'',series:'',label:''},o));
-const sg=a=>(a||[]).map(([at,text])=>({at,text}));
-let qn=2;
-const rest=(dur,block,title,note)=>add({type:'rest',dur,block,title,note,q:(qn++)%Q.length});
-
-add({type:'work',dur:300,block:'Розминка',label:'Суглоби',title:'Своя розминка',series:'Плечі · передпліччя · скрутки · нахили · таз · коліна · стопи',note:'Повільно, у комфортній амплітуді. Нічого не форсуй.'});
-rest(60,'Розминка','Бинти й рукавички','Попереду човник на мішку.');
-
-const bag=[
- ['Човник','','Човник уперед-назад, рівний ритм, без стрибків.',[[0,'Ліва рука'],[50,'Права рука'],[100,'По черзі']]],
- ['Одиночні прямі','Л у голову · пауза · Л у корпус · пауза · П у голову · пауза · П у корпус','Кожен удар окремо, не серіями. Між ударами — рух або пауза.'],
- ['Джеб і правий','Джеб · пауза · двійка Л-П · пауза · правий прямий','Перший і останній удар можна міняти поверхами: голова або корпус.'],
- ['Дві двійки','Джеб · пауза · двійка Л-П · пауза · двійка П-Л','Усе починаємо з лівого прямого.'],
- ['Джеб-двійка','Джеб · двійка Л-П · пауза · правий прямий · пауза · двійка П-Л','Кожен елемент через паузу, не зливай в одну серію.'],
- ['Поштар','Джеб · пауза · поштар Л-Л-П · відхід · правий прямий','Після поштаря крок назад на дальню дистанцію — і звідти правий прямий.'],
- ['Правий + боковий','Джеб · пауза · правий прямий · лівий боковий · відхід · двійка Л-П','Боковий короткий, без замаху — бережемо плечі.'],
- ['Чемпіонський раунд','Джеб · пауза · трійка Л-П-Л · пауза · трійка П-Л-П','Не метушись: форма й техніка важливіші за швидкість.'],
- ['Мікс','Серії раундів 2–7 вразнобій','Раунд на витривалість: рівний темп без зупинок, видих на кожному ударі.'],
- ['Сила','Акцентований прямий · рух · акцентована двійка · рух','Кожен удар — з поштовху ноги й повороту корпусу, на видиху. Не швидко, а сильно й точно.']
+// ---------- раунди ----------
+const COACH=[
+ ['Одиночні прямі','','Л у голову · пауза · Л у корпус · пауза · П у голову · пауза · П у корпус','Кожен удар окремо, не серіями. Між ударами — рух або пауза.'],
+ ['Джеб і правий','','Джеб · пауза · двійка Л-П · пауза · правий прямий','Перший і останній удар можна міняти поверхами: голова або корпус.'],
+ ['Дві двійки','','Джеб · пауза · двійка Л-П · пауза · двійка П-Л','Усе починаємо з лівого прямого.'],
+ ['Джеб-двійка','','Джеб · двійка Л-П · пауза · правий прямий · пауза · двійка П-Л','Кожен елемент через паузу, не зливай в одну серію.'],
+ ['Поштар','','Джеб · пауза · поштар Л-Л-П · відхід · правий прямий','Після поштаря крок назад на дальню дистанцію — і звідти правий прямий.'],
+ ['Правий + боковий','','Джеб · пауза · правий прямий · лівий боковий · відхід · двійка Л-П','Боковий короткий, без замаху — бережемо плечі.'],
+ ['Чемпіонський раунд','','Джеб · пауза · трійка Л-П-Л · пауза · трійка П-Л-П','Не метушись: форма й техніка важливіші за швидкість.']
 ];
-const BAG={block:'Мішок'};
-bag.forEach(([t,s,n,g],k)=>{
- if(k)rest(60,'Мішок','Відпочинок','Ходи, дихай носом, плечі розслаб.');
- const label=k?`Раунд ${k} з 9`+(k>7?' · бонус':''):'Розминка на мішку';
- add({type:'work',dur:150,...BAG,label,title:t,series:s,note:n,segs:sg(g)});
-});
-rest(60,'Мішок','Зніми рукавички','Візьми гантелі 0,5–1 кг. Бинти можна лишити.');
-
-const DBS=[[0,'Прямі повільно'],[30,'Прямі в темпі'],[60,'Аперкоти по черзі'],[90,'Прямі в темпі']];
-for(let c=1;c<=3;c++){
- add({type:'work',dur:120,block:'Гантелі',label:`Раунд з гантелями ${c} з 3`,title:'Бій з тінню з гантелями',series:'Прямі повільно · прямі в темпі · аперкоти · прямі в темпі',note:'Лікоть до кінця не випрямляй, кулак на лінії плеча. Хуків з вагою не роби. Заболіло плече — клади гантелі й бий без них.',segs:sg(DBS)});
- rest(60,'Гантелі',c<3?'Відпочинок':'Поклади гантелі',c<3?'Руки вниз, потруси плечима.':'Килимок і стіна поруч — заминка.');
-}
-
-const COOL={block:'Заминка',soft:true};
-[
+const COMBO=[
+ ['Двійка','1-2','Джеб · правий прямий · відхід','База всього. Правий — з поштовху ноги, після серії рука одразу назад до підборіддя.'],
+ ['Подвійний джеб','1-1-2','Джеб · джеб · правий прямий · відхід','Перший джеб міряє дистанцію, другий іде ближче. Правий — у той самий «отвір».'],
+ ['Двійка + боковий','1-2-3','Джеб · правий прямий · лівий боковий · відхід','Боковий короткий, лікоть на рівні кулака, без замаху. Права рука тримає підборіддя.'],
+ ['Через аперкот','1-5-2','Джеб · лівий аперкот · правий прямий · відхід','Аперкот короткий, знизу, без «закидання» руки. Спина рівна.'],
+ ['Четвірка','1-2-3-2','Джеб · правий прямий · лівий боковий · правий прямий · відхід','Після останнього правого — крок з лінії, назад або вбік.'],
+ ['З аперкоту','5-3-2','Лівий аперкот · лівий боковий · правий прямий · відхід','Ліва працює двічі поспіль, не розкриваючись. Темп рівний, не поспішай.'],
+ ['Поверхи','1-2-3к-3','Джеб · правий прямий · боковий у корпус · боковий у голову · відхід','До корпусу — з легкого згину колін, без нахилу спини, наскільки комфортно.']
+];
+const MIX=['Мікс','','Серії раундів 2–7 вразнобій','Раунд на витривалість: рівний темп без зупинок, видих на кожному ударі.'];
+const POWER=['Сила','','Акцентований прямий · рух · акцентована двійка · рух','Кожен удар — з поштовху ноги й повороту корпусу, на видиху. Не швидко, а сильно й точно.'];
+const COOL=[
  ['Дихання','Руки в сторони · глибокий вдих · лопатки разом','Повільний видих. Розкриваємо грудну клітку.'],
  ['Ангел біля стіни','Руки ковзають по стіні вгору-вниз','Потилиця, лопатки й таз — до стіни, наскільки виходить без болю.'],
  ['Кішка-корова','На четвереньках · хвиля по хребту','Повільно, у комфортній амплітуді.'],
  ['Розгинання лежачи','Лежачи на животі · упор на передпліччя','М’яко прогнись і дихай. Має тягнути, а не боліти.'],
  ['Згиначі стегна','Випад стоячи · рукою тримайся за опору','Таз трохи підкрути, корпус рівно.',[[0,'Ліва нога позаду'],[30,'Права нога позаду']]]
-].forEach(([t,s,n,g],k)=>add({type:'work',dur:60,...COOL,label:`Вправа ${k+1} з 5`,title:t,series:s,note:n,segs:sg(g)}));
+];
 
-const START=[];let acc=0;P.forEach((s,k)=>{START[k]=acc;acc+=s.dur});const TOTAL=acc;
-const BLOCKS=[...new Set(P.map(s=>s.block))];
-const BL=BLOCKS.map(b=>{const ks=P.map((s,k)=>k).filter(k=>P[k].block===b);return{b,from:START[ks[0]],len:ks.reduce((a,k)=>a+P[k].dur,0)}});
+// ---------- збирання програми ----------
+let P=[],START=[],TOTAL=0,BL=[];
+function build(){
+ P=[];let qn=2;
+ const add=o=>P.push(Object.assign({segs:[],note:'',series:'',label:'',code:''},o));
+ const rest=(dur,block,title,note)=>add({type:'rest',dur,block,title,note,q:(qn++)%Q.length});
+ const sg=a=>(a||[]).map(([at,text])=>({at,text}));
+ const R=S.round;
+ if(S.warm){
+  add({type:'work',dur:300,block:'Розминка',label:'Суглоби',title:'Своя розминка',series:'Плечі · передпліччя · скрутки · нахили · таз · коліна · стопи',note:'Повільно, у комфортній амплітуді. Нічого не форсуй.'});
+  rest(60,'Мішок','Бинти й рукавички','Попереду '+(S.shuttle?'човник на мішку.':'перший раунд.'));
+ }else rest(15,'Мішок','Приготуйся','Рукавички вдягнуті? Стань до мішка.');
+ const main=(S.prog==='combo'?COMBO:COACH).slice();
+ if(S.lvl!=='easy')main.push(MIX,POWER);
+ const n=main.length;let first=true;
+ const tempo=S.lvl==='hard'?[{at:0,text:''},{at:R-15,text:'Темп! Прямі до гонгу'}]:[];
+ if(S.shuttle){
+  const t=Math.round(R/3);
+  add({type:'work',dur:R,block:'Мішок',label:'Розминка на мішку',title:'Човник',note:'Човник уперед-назад, рівний ритм, без стрибків.',segs:sg([[0,'Ліва рука'],[t,'Права рука'],[2*t,'По черзі']])});
+  first=false;
+ }
+ main.forEach(([t,code,s,note],k)=>{
+  if(!first)rest(S.rest,'Мішок','Відпочинок','Ходи, дихай носом, плечі розслаб.');
+  first=false;
+  const lbl=k===6?`Раунд 7 з ${n} · чемпіонський`:`Раунд ${k+1} з ${n}`+(k>6?' · бонус':'');
+  add({type:'work',dur:R,block:'Мішок',label:lbl,title:t,code,series:s,note,segs:tempo.map(x=>({...x}))});
+ });
+ if(S.db){
+  rest(60,'Гантелі','Зніми рукавички','Візьми гантелі 0,5–1 кг. Бинти можна лишити.');
+  const q=Math.round(R/4);
+  for(let c=1;c<=3;c++){
+   add({type:'work',dur:R,block:'Гантелі',label:`Раунд з гантелями ${c} з 3`,title:'Бій з тінню з гантелями',series:'Прямі повільно · прямі в темпі · аперкоти · прямі в темпі',note:'Лікоть до кінця не випрямляй, кулак на лінії плеча. Хуків з вагою не роби. Заболіло плече — клади гантелі й бий без них.',segs:sg([[0,'Прямі повільно'],[q,'Прямі в темпі'],[2*q,'Аперкоти по черзі'],[3*q,'Прямі в темпі']])});
+   if(c<3)rest(S.rest,'Гантелі','Відпочинок','Руки вниз, потруси плечима.');
+  }
+ }
+ if(S.cool){
+  rest(60,'Заминка',S.db?'Поклади гантелі':'Зніми рукавички','Килимок і стіна поруч — заминка.');
+  COOL.forEach(([t,s,n2,g],k)=>add({type:'work',dur:60,block:'Заминка',soft:true,label:`Вправа ${k+1} з 5`,title:t,series:s,note:n2,segs:sg(g)}));
+ }
+ START=[];let acc=0;P.forEach((s,k)=>{START[k]=acc;acc+=s.dur});TOTAL=acc;
+ const blocks=[...new Set(P.map(s=>s.block))];
+ BL=blocks.map(b=>{const ks=P.map((s,k)=>k).filter(k=>P[k].block===b);return{b,from:START[ks[0]],len:ks.reduce((a,k)=>a+P[k].dur,0)}});
+ $('segs').style.gridTemplateColumns=BL.map(b=>`${b.len}fr`).join(' ');
+ $('segs').innerHTML=BL.map((b,k)=>`<div title="${esc(b.b)}"><b id="sb${k}"></b></div>`).join('');
+ $('sum').textContent=`Разом ≈ ${Math.round(TOTAL/60)} хв. Торкнись кроку, щоб почати з нього.`;
+}
+
+// ---------- екран налаштувань ----------
+function renderSetup(){
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.k])===b.dataset.v));
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.t]));
+ $('lvl-d').textContent=LVL[S.lvl];
+ build();
+ $('start').textContent=`Почати · ${Math.round(TOTAL/60)} хв`;
+}
+document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;S[b.dataset.k]=/^\d+$/.test(v)?+v:v;saveS();renderSetup()}));
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{S[b.dataset.t]=!S[b.dataset.t];saveS();renderSetup()}));
 
 // ---------- звук ----------
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -251,8 +381,8 @@ function unlock(skip){
  for(const k in A){if(k===skip)continue;const a=A[k];a.muted=true;
   try{const p=a.play();const back=()=>{a.pause();a.currentTime=0;a.muted=false};p&&p.then?p.then(back,()=>{a.muted=false}):back()}catch(e){a.muted=false}}
 }
-function play(k){const a=A[k];if(!a)return;try{a.muted=false;a.currentTime=0;const p=a.play();p&&p.catch&&p.catch(()=>{})}catch(e){}}
-const startName=s=>s.type==='work'?(s.soft?'beep':'bell1'):null;
+function play(k){if(!S.sound)return;const a=A[k];if(!a)return;try{a.muted=false;a.currentTime=0;const p=a.play();p&&p.catch&&p.catch(()=>{})}catch(e){}}
+const startName=s=>S.sound&&s.type==='work'?(s.soft?'beep':'bell1'):null;
 function startSound(s){const n=startName(s);if(n)play(n)}
 function transSound(a,b){
  if(a.type==='work'&&!a.soft&&b.type==='rest')play('bell3');
@@ -266,23 +396,27 @@ async function wake(){try{if('wakeLock'in navigator&&!wl){wl=await navigator.wak
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run)wake();tick()});
 
 // ---------- таймер ----------
-const $=id=>document.getElementById(id);
-let i=0,left=P[0].dur*1000,end=0,run=false,warned=false,seg=-1,done=false;
+let scr='setup',i=0,left=0,end=0,run=false,warned=false,seg=-1,done=false,lastKey='';
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const fmtL=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const nextWork=k=>{for(let j=k+1;j<P.length;j++)if(P[j].type==='work')return P[j];return null};
 const remNow=()=>run?end-Date.now():left;
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const combo=s=>s?s.split(' · ').map(x=>`<span class="${/^(пауза|відхід|рух)$/.test(x)?'p':''}">${esc(x)}</span>`).join(''):'';
+const segAt=(s,el)=>{let g=0;s.segs.forEach((x,k)=>{if(x.at*1000<=el)g=k});return g};
 
-// перехід на крок: завжди запускає таймер
+function show(which){
+ scr=which;$('setup').hidden=which!=='setup';$('app').hidden=which!=='app';
+ if(which==='setup'){document.body.dataset.ph='work';renderSetup()}
+ window.scrollTo(0,0);
+}
 function nav(k){
- if(k>=P.length){if(!run)unlock();run=true;finish();return}
+ if(k>=P.length){unlock();run=true;finish();return}
  i=Math.max(0,k);left=P[i].dur*1000;warned=false;seg=-1;done=false;
  unlock(startName(P[i]));run=true;end=Date.now()+left;wake();startSound(P[i]);render();
 }
 function finish(){run=false;done=true;left=0;play('bell3');render()}
 function tick(){
+ if(scr!=='app')return;
  if(run&&!done){
   const now=Date.now();let rem=end-now,from=null;
   while(rem<=0){
@@ -292,16 +426,13 @@ function tick(){
   if(from)transSound(from,P[i]);
   const s=P[i];
   if(!warned&&rem<=10000){warned=true;if(!s.soft&&rem>8500)play('clack')}
-  if(s.segs.length){
-   const el=s.dur*1000-rem;let g=0;s.segs.forEach((x,k)=>{if(x.at*1000<=el)g=k});
-   if(g!==seg){if(seg!==-1)play('beep');seg=g}
-  }
+  if(s.segs.length){const g=segAt(s,s.dur*1000-rem);if(g!==seg){if(seg!==-1)play('beep');seg=g}}
  }
  render();
 }
 const PLAY='<path d="M7 4.5v15L19.5 12z"/>',PAUSE='<path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/>',AGAIN='<path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/>';
-let lastKey='';
 function render(){
+ if(scr!=='app')return;
  const s=P[i],rem=done?0:remNow(),idle=!run&&!done&&i===0&&rem===s.dur*1000;
  document.body.dataset.ph=done?'done':s.type==='rest'?'rest':'work';
  $('hb').textContent=done?'Готово':s.block;
@@ -317,17 +448,18 @@ function render(){
  $('go').setAttribute('aria-label',done?'Ще раз':run?'Пауза':'Старт');
  $('hint').textContent=done?'':idle?'Натисни ▶ — далі все перемикається само':!run?'На паузі':s.type==='rest'?`Наступний раунд стартує сам через ${fmt(rem)}`:'';
  const g=$('sg');
- if(!done&&s.segs.length){const e2=s.dur*1000-rem;let k2=0;s.segs.forEach((x,k)=>{if(x.at*1000<=e2)k2=k});g.textContent=s.segs[k2].text;g.style.display='block'}
- else g.style.display='none';
+ const gt=!done&&s.segs.length?s.segs[segAt(s,s.dur*1000-rem)].text:'';
+ g.textContent=gt;g.style.display=gt?'block':'none';
  const key=done?'done':i+'';
  if(key!==lastKey){
   lastKey=key;
+  $('code').textContent=done?'':s.code;$('code').style.display=!done&&s.code?'block':'none';
   $('tt').textContent=done?'Тренування завершено':s.title;
   $('cb').innerHTML=done?'':combo(s.series);
-  $('nt').textContent=done?`${Math.round(TOTAL/60)} хвилин роботи. Розтяжка зроблена — тепер у душ.`:s.note;
+  $('nt').textContent=done?`${Math.round(TOTAL/60)} хвилин роботи. Тепер у душ.`:s.note;
   const nw=done?null:s.type==='rest'?nextWork(i):null;
   $('nx').style.display=nw?'block':'none';
-  if(nw){$('nxt').textContent=(nw.label?nw.label+' · ':'')+nw.title;$('nxc').innerHTML=combo(nw.series)}
+  if(nw){$('nxt').textContent=(nw.code?nw.code+' · ':'')+(nw.label?nw.label+' · ':'')+nw.title;$('nxc').innerHTML=combo(nw.series)}
   const qi=done?QDONE:idle?QSTART:s.type==='rest'?s.q:-1;
   $('qt').hidden=qi<0;
   if(qi>=0){$('qp').textContent='«'+Q[qi][0]+'»';$('qa').textContent='— '+Q[qi][1]}
@@ -335,9 +467,8 @@ function render(){
  }
 }
 
-$('segs').style.gridTemplateColumns=BL.map(b=>`${b.len}fr`).join(' ');
-$('segs').innerHTML=BL.map((b,k)=>`<div title="${esc(b.b)}"><b id="sb${k}"></b></div>`).join('');
-
+$('start').addEventListener('click',()=>{build();lastKey='';show('app');nav(0)});
+$('back').addEventListener('click',()=>{if(run){left=end-Date.now();run=false}show('setup')});
 $('go').addEventListener('click',()=>{
  if(done){nav(0);return}
  if(run){left=end-Date.now();run=false;render();return}
@@ -357,25 +488,28 @@ function list(){
   if(s.type!=='work')return;
   if(s.block!==blk){if(blk)h+='</div>';blk=s.block;h+=`<div class="blk">${esc(blk.toUpperCase())}</div><div class="grp">`}
   const on=k===i||(P[i].type==='rest'&&nextWork(i)===s);
-  h+=`<button class="st${on?' on':''}" data-k="${k}"><b>${esc(s.title)}</b><span>${fmtL(s.dur)}</span><small>${esc(s.label)}</small></button>`;
+  h+=`<button class="st${on?' on':''}" data-s="${k}"><b>${esc((s.code?s.code+' · ':'')+s.title)}</b><span>${fmtL(s.dur)}</span><small>${esc(s.label)}</small></button>`;
  });
- $('ls').innerHTML=h+'</div>';
+ $('ls').innerHTML=h+(blk?'</div>':'');
 }
-$('sum').textContent=`Разом ≈ ${Math.round(TOTAL/60)} хв: розминка, 10 раундів на мішку, 3 раунди з гантелями, заминка. Торкнись кроку, щоб почати з нього.`;
 const openSh=()=>{$('sh').hidden=false;$('bd').hidden=false;list();const on=document.querySelector('.st.on');on&&on.scrollIntoView({block:'center'})};
 const closeSh=()=>{$('sh').hidden=true;$('bd').hidden=true};
 $('pg').addEventListener('click',openSh);$('cl').addEventListener('click',closeSh);$('bd').addEventListener('click',closeSh);
-$('ls').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;closeSh();nav(+b.dataset.k)});
-$('rs').addEventListener('click',()=>{run=false;done=false;i=0;left=P[0].dur*1000;warned=false;seg=-1;lastKey='';closeSh();render()});
+$('ls').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;closeSh();nav(+b.dataset.s)});
 
 // ---------- стан при оновленні сторінки ----------
 const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>({i,left:Math.max(0,Math.round(remNow()))}));
-const boot=d=>{if(d&&Number.isInteger(d.i)&&P[d.i]){i=d.i;left=Math.min(P[i].dur*1000,d.left||P[i].dur*1000)}render()};
+if(hot&&hot.snapshot)hot.snapshot(()=>({scr,i,left:Math.max(0,Math.round(remNow())),S}));
+const boot=d=>{
+ if(d&&d.S)S={...DEF,...d.S};
+ renderSetup();
+ if(d&&d.scr==='app'&&Number.isInteger(d.i)&&P[d.i]){i=d.i;left=Math.min(P[i].dur*1000,d.left||P[i].dur*1000);show('app');render()}
+ else show('setup');
+};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
 setInterval(tick,200);
 try{if('serviceWorker'in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-window.__t={P,TOTAL,get state(){return{i,left,run,done,end,warned,seg}},tick};
+window.__t={get P(){return P},get TOTAL(){return TOTAL},get S(){return S},get state(){return{scr,i,left,run,done,end,warned,seg}},tick};
 }
 </script>
 </body>
